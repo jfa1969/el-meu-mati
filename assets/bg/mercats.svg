@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" fill="none" stroke="#2f7fd6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.34">
+  <!-- graella -->
+  <g opacity="0.5">
+    <line x1="560" y1="120" x2="1140" y2="120"/><line x1="560" y1="220" x2="1140" y2="220"/><line x1="560" y1="320" x2="1140" y2="320"/>
+    <line x1="560" y1="420" x2="1140" y2="420"/><line x1="560" y1="520" x2="1140" y2="520"/>
+  </g>
+  <!-- línia de cotització -->
+  <path d="M560 470 L640 420 L700 440 L760 350 L830 380 L900 290 L960 310 L1030 220 L1090 240 L1140 150" stroke-width="5"/>
+  <path d="M560 470 L640 420 L700 440 L760 350 L830 380 L900 290 L960 310 L1030 220 L1090 240 L1140 150 L1140 520 L560 520 Z" fill="#2f7fd6" fill-opacity="0.12" stroke="none"/>
+  <!-- espelmes -->
+  <g stroke-width="3">
+    <line x1="120" y1="560" x2="120" y2="700"/><rect x="105" y="600" width="30" height="60" fill="#2f7fd6" fill-opacity="0.25"/>
+    <line x1="180" y1="520" x2="180" y2="680"/><rect x="165" y="540" width="30" height="90"/>
+    <line x1="240" y1="480" x2="240" y2="640"/><rect x="225" y="500" width="30" height="100" fill="#2f7fd6" fill-opacity="0.25"/>
+    <line x1="300" y1="500" x2="300" y2="660"/><rect x="285" y="520" width="30" height="80"/>
+    <line x1="360" y1="420" x2="360" y2="600"/><rect x="345" y="450" width="30" height="110" fill="#2f7fd6" fill-opacity="0.25"/>
+    <line x1="420" y1="400" x2="420" y2="560"/><rect x="405" y="420" width="30" height="100"/>
+  </g>
+  <!-- monedes -->
+  <g transform="translate(180 180)" stroke-width="3">
+    <ellipse rx="110" ry="36"/><path d="M-110 0 v60 a110 36 0 0 0 220 0 v-60"/>
+    <path d="M-110 60 v60 a110 36 0 0 0 220 0 v-60"/>
+    <text x="0" y="12" font-family="Georgia, serif" font-size="40" text-anchor="middle" fill="#2f7fd6" stroke="none" opacity="0.8">€</text>
+  </g>
+  <!-- fletxa -->
+  <path d="M1060 170 L1140 150 L1120 230" stroke-width="5"/>
+</svg>

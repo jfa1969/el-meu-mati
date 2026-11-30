@@ -1,0 +1,1013 @@
+<!doctype html>
+<html lang="ca" class="bloquejat">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El meu matí</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#eaf2fb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1a2e" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="El meu matí">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+/* ---------- Tokens ----------
+   Paleta només de blaus. Els informes van del blau més fort al més fluix en l'ordre
+   en què apareixen: Briefing, Notícies, Mercats, Entrenador, Dietista.
+   Els blaus són només per als fons de les seccions: els quadres de text (informes, targetes,
+   desplegables) són sempre blancs amb lletra negra. */
+:root {
+  --bg: #eaf2fb;
+  --surface: #ffffff;          /* quadres de text */
+  --surface-text: #000000;     /* lletra dins dels quadres */
+  --surface-muted: #2d4661;
+  --surface-2: #eef3fa;
+  --text: #0a1f3a;
+  --text-muted: #3a5273;
+  --border: #9dbde3;
+  --accent: #0b3d91;
+  --accent-soft: #c3d8f4;
+  --pos: #0b3d91;
+  --pos-soft: #c3d8f4;
+  --neg: #5b7394;
+  --neg-soft: #dbe5f1;
+  --shadow: 0 1px 2px rgba(11,61,145,.06), 0 6px 20px rgba(11,61,145,.08);
+  --radius: 14px;
+  --font: Cambria, "Cambria Math", Georgia, "Times New Roman", serif;
+  --font-serif: Cambria, "Cambria Math", Georgia, "Times New Roman", serif;
+  --sec-briefing: #04215c;
+  --sec-noticies: #0d4aa6;
+  --sec-mercats: #2f7fd6;
+  --sec-entrenador: #74b3ec;
+  --sec-dietista: #c2ddf6;
+  --tint-pct: 42%;
+  /* color de la lletra sobre el color ple de cada secció (botons d'anar a l'informe) */
+  --ink-briefing: #ffffff;
+  --ink-noticies: #ffffff;
+  --ink-mercats: #ffffff;
+  --ink-entrenador: #04215c;
+  --ink-dietista: #04215c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b1a2e;
+    --surface-2: #eef3fa;
+    --text: #dbe8f8;
+    --text-muted: #9fb8d6;
+    --border: #2f4f78;
+    --accent: #8fbdf2;
+    --accent-soft: #163a66;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+    --sec-briefing: #d6e8fa;
+    --sec-noticies: #9cc6f3;
+    --sec-mercats: #5f9fe3;
+    --sec-entrenador: #2f6fc0;
+    --sec-dietista: #16418a;
+    --tint-pct: 34%;
+    --ink-briefing: #04215c;
+    --ink-noticies: #04215c;
+    --ink-mercats: #04215c;
+    --ink-entrenador: #ffffff;
+    --ink-dietista: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b1a2e;
+  --surface-2: #eef3fa;
+  --text: #dbe8f8;
+  --text-muted: #9fb8d6;
+  --border: #2f4f78;
+  --accent: #8fbdf2;
+  --accent-soft: #163a66;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.35);
+  --sec-briefing: #d6e8fa;
+  --sec-noticies: #9cc6f3;
+  --sec-mercats: #5f9fe3;
+  --sec-entrenador: #2f6fc0;
+  --sec-dietista: #16418a;
+  --tint-pct: 34%;
+  --ink-briefing: #04215c;
+  --ink-noticies: #04215c;
+  --ink-mercats: #04215c;
+  --ink-entrenador: #ffffff;
+  --ink-dietista: #ffffff;
+}
+/* Dins d'un quadre de text els colors són sempre els del quadre (blanc, lletra negra),
+   també en mode fosc. */
+.article, .bcard, .notice, .chip, .datenav select, .datenav button, .topic-select {
+  --text: var(--surface-text);
+  --text-muted: var(--surface-muted);
+  --border: #c5d7ec;
+  --accent: #0b3d91;
+  --accent-soft: #dbe7f6;
+  --pos: #0b3d91;
+  --pos-soft: #dbe7f6;
+  --neg: #4b6587;
+  --neg-soft: #dbe5f1;
+  color: var(--surface-text);
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 14pt; }  /* dos punts més que el 12 pt per defecte */
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+.muted { color: var(--text-muted); }
+
+/* ---------- Top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  background: color-mix(in srgb, var(--page-bg, var(--bg)) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1100px; margin: 0 auto; padding: 10px 16px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px;
+  text-decoration: none; font-weight: 700; font-size: 1.05rem;
+}
+.brand-mark { color: var(--accent); font-size: 1.3rem; }
+.tabs { display: flex; gap: 4px; flex-wrap: wrap; flex: 1; }
+.tabs a {
+  text-decoration: none; padding: 6px 12px; border-radius: 999px;
+  color: var(--text-muted); font-weight: 500; font-size: .95rem;
+}
+.tabs a:hover { background: var(--surface-2); color: var(--text); }
+.tabs a.active { background: var(--accent-soft); color: var(--accent); }
+.datenav { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.datenav button, .datenav select {
+  font: inherit; background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+  cursor: pointer;
+}
+.datenav button:disabled { opacity: .4; cursor: default; }
+.datenav select { max-width: 190px; }
+
+/* ---------- Layout ---------- */
+.main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+.footer {
+  max-width: 1100px; margin: 0 auto; padding: 12px 16px 32px;
+  color: var(--text-muted); font-size: .85rem; border-top: 1px solid var(--border);
+}
+
+.day-head { margin-bottom: 20px; }
+.day-head .eyebrow {
+  text-transform: uppercase; letter-spacing: .08em; font-size: .75rem;
+  color: var(--text-muted); font-weight: 600;
+}
+.day-head h1 {
+  font-family: var(--font-serif); font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.3rem);
+  margin: 4px 0 6px; line-height: 1.2;
+}
+.day-head .titular { font-size: 1.05rem; color: var(--text-muted); margin: 0; max-width: 70ch; }
+
+/* ---------- Color i imatge de fons per secció ---------- */
+[data-sec="noticies"]   { --sec-color: var(--sec-noticies);   --sec-ink: var(--ink-noticies);   --sec-img: url("assets/bg/noticies.svg"); }
+[data-sec="mercats"]    { --sec-color: var(--sec-mercats);    --sec-ink: var(--ink-mercats);    --sec-img: url("assets/bg/mercats.svg"); }
+[data-sec="entrenador"] { --sec-color: var(--sec-entrenador); --sec-ink: var(--ink-entrenador); --sec-img: url("assets/bg/entrenador.svg"); }
+[data-sec="dietista"]   { --sec-color: var(--sec-dietista);   --sec-ink: var(--ink-dietista);   --sec-img: url("assets/bg/dietista.svg"); }
+[data-sec] { --sec-tint: color-mix(in srgb, var(--sec-color) var(--tint-pct), var(--bg)); }
+
+/* Pàgina d'una secció: tot el fons tenyit i la il·lustració a dalt a la dreta */
+body[data-sec] {
+  --page-bg: var(--sec-tint);
+  background-color: var(--page-bg);
+  background-image: var(--sec-img);
+  background-repeat: no-repeat;
+  background-position: right -60px top 70px;
+  background-size: clamp(480px, 55vw, 760px) auto;
+  background-attachment: fixed;
+}
+
+/* ---------- Dashboard: tots els informes, un darrere l'altre ---------- */
+.jumpnav { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 18px; }
+.jumpnav a {
+  text-decoration: none; font-size: .9rem; font-weight: 600; padding: 6px 14px; border-radius: 999px;
+  color: var(--sec-ink); background: var(--sec-color); border: 1px solid color-mix(in srgb, var(--sec-color) 70%, var(--text));
+}
+.jumpnav a.is-empty { opacity: .5; }
+.jumpnav a:hover { background: color-mix(in srgb, var(--sec-color) 85%, var(--text)); }
+
+/* minmax(0, 1fr): l'informe no pot fer la pàgina més ampla que la pantalla (mòbil) */
+.reports { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); }
+.report {
+  position: relative; border-radius: var(--radius); padding: clamp(16px, 2.5vw, 28px);
+  background-color: var(--sec-tint, var(--surface-2));
+  background-image: var(--sec-img); background-repeat: no-repeat;
+  background-position: right -70px top -30px; background-size: 520px auto;
+  border: 1px solid color-mix(in srgb, var(--sec-color, var(--border)) 45%, var(--border));
+  scroll-margin-top: 90px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr);
+  --text-muted: color-mix(in srgb, var(--text) 85%, transparent);  /* llegible sobre els fons més forts */
+}
+.section-page .report { padding: 0; background: none; border: 0; }
+.report-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.card-kicker {
+  font-size: .75rem; text-transform: uppercase; letter-spacing: .08em;
+  font-weight: 700; color: var(--accent);
+}
+.report-title { margin: 2px 0 0; font-size: 1.35rem; line-height: 1.25; }
+.more { font-size: .9rem; font-weight: 600; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.more:hover { text-decoration: underline; }
+
+/* Briefing de les 8:00 */
+[data-sec="briefing"] { --sec-color: var(--sec-briefing); --sec-ink: var(--ink-briefing); --sec-img: none; }
+/* El Briefing va sobre blau marí fosc ple, amb la lletra clara (les targetes de dins són blanques) */
+.report[data-sec="briefing"] {
+  --sec-tint: #04215c; --text: #ffffff; --text-muted: #c9d9ef; --accent: #9cc6f3; --border: #2a4f8f;
+  color: var(--text);
+}
+.briefing .bgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.bcard {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  box-shadow: var(--shadow); min-width: 0; overflow-x: auto;
+}
+.bcard-wide { grid-column: 1 / -1; }
+.bcard h3 { margin: 0 0 10px; font-size: 1rem; display: flex; align-items: center; gap: 8px; }
+.bcard .count { font-size: .75rem; font-weight: 700; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 8px; }
+.bcard p { margin: 4px 0; }
+.bcard .k { color: var(--text-muted); }
+.b-strong { font-weight: 600; }
+.small { font-size: .85rem; }
+.b-quote { margin: 10px 0 0; padding: 8px 12px; border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 8px 8px 0; font-style: italic; }
+.b-quote footer { font-style: normal; font-size: .85rem; color: var(--text-muted); margin-top: 4px; }
+.b-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.b-list li { display: flex; gap: 10px; align-items: baseline; }
+.b-time { flex: 0 0 auto; min-width: 3.6em; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); font-size: .9rem; }
+.b-body { min-width: 0; }
+.b-tag {
+  flex: 0 0 auto; font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700;
+  padding: 2px 7px; border-radius: 6px; background: var(--surface-2); color: var(--text-muted); white-space: nowrap;
+}
+.b-tag-urgent { background: var(--neg-soft); color: var(--neg); }
+.b-tag-avui { background: var(--accent-soft); color: var(--accent); }
+.b-mail li { align-items: flex-start; }
+.b-mail .b-tag { margin-top: 3px; }
+.b-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.b-table th, .b-table td { padding: 5px 6px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: baseline; }
+.b-table th { font-size: .75rem; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); font-weight: 600; }
+.b-table .r { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.b-table .d { font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+.b-table .d.pos { color: var(--pos); background: var(--pos-soft); }
+.b-table .d.neg { color: var(--neg); background: var(--neg-soft); }
+.b-news { margin: 0; padding-left: 1.4em; display: grid; gap: 10px; }
+.b-news li { padding-left: 4px; }
+.b-news li::marker { color: var(--accent); font-weight: 700; }
+.b-news .b-tag { display: inline-block; margin-right: 6px; vertical-align: 2px; }
+.b-news p { margin: 2px 0; max-width: 80ch; }
+
+/* Desplegable de temes (com el de les dates): «Tot» mostra l'informe sencer.
+   Queda fix sota la barra superior mentre es llegeix l'informe, per poder triar-ne un altre. */
+.toolbar {
+  display: flex; align-items: center; gap: 10px; min-width: 0; flex-wrap: wrap;
+  position: sticky; top: calc(var(--topbar-h, 56px) + 6px); z-index: 5;
+  background: var(--sec-tint, var(--bg)); padding: 6px 8px; margin: 0 -8px; border-radius: 10px;
+}
+.bcard .toolbar { position: static; background: none; padding: 0; margin: 0 0 8px; }
+.topic-label { font-size: .9rem; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+.topic-select {
+  font: inherit; background: var(--surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 6px 10px; cursor: pointer; max-width: 100%; min-width: 0;
+}
+.topic-select:focus-visible { outline: 2px solid var(--sec-color, var(--accent)); outline-offset: 2px; }
+.hidden { display: none !important; }
+/* En triar un tema, la vista se situa al començament de l'informe deixant lloc per a la barra i el desplegable */
+.article[data-report-body] { scroll-margin-top: calc(var(--topbar-h, 56px) + 64px); }
+.topic-title { scroll-margin-top: calc(var(--topbar-h, 56px) + 64px); }
+.topic + .topic { margin-top: 1.2em; }
+
+/* ---------- Indicators (chips) ---------- */
+.indicators { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: var(--surface-2); border-radius: 8px; padding: 4px 8px; font-size: .85rem;
+}
+.chip .k { color: var(--text-muted); }
+.chip .v { font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip .d { font-size: .8rem; font-weight: 600; padding: 1px 6px; border-radius: 6px; }
+.chip .d.pos { color: var(--pos); background: var(--pos-soft); }
+.chip .d.neg { color: var(--neg); background: var(--neg-soft); }
+
+/* ---------- Section page ---------- */
+.section-page { display: grid; gap: 18px; }
+.article {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: clamp(18px, 3vw, 36px); box-shadow: var(--shadow); max-width: 860px;
+  min-width: 0; overflow-x: auto;   /* una taula massa ampla es desplaça dins del quadre, no tota la pàgina */
+}
+.article > :first-child { margin-top: 0; }
+.article h1, .article h2, .article h3 { line-height: 1.25; }
+.article h1 { font-family: var(--font-serif); font-size: 1.8rem; }
+.article h2 { font-size: 1.3rem; margin-top: 1.6em; padding-bottom: .25em; border-bottom: 1px solid var(--border); }
+.article h3 { font-size: 1.05rem; margin-top: 1.3em; }
+.article p, .article li { max-width: 72ch; }
+.article blockquote {
+  margin: 1em 0; padding: .6em 1em; border-left: 4px solid var(--accent);
+  background: var(--surface-2); border-radius: 0 8px 8px 0;
+}
+.article table { border-collapse: collapse; width: 100%; font-size: .95rem; margin: 1em 0; }
+.article th, .article td { border: 1px solid var(--border); padding: 6px 10px; text-align: left; }
+.article th { background: var(--surface-2); }
+.article td:has(> :only-child) { white-space: nowrap; }
+.article code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: .9em; }
+.article pre { background: var(--surface-2); padding: 12px; border-radius: 8px; overflow: auto; }
+.article img { max-width: 100%; border-radius: 8px; }
+.article hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
+
+.notice {
+  background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius);
+  padding: 24px; color: var(--text-muted); text-align: center;
+}
+.notice code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 640px) {
+  body[data-sec] { background-attachment: scroll; background-size: 120vw auto; background-position: right -50vw top 20px; }
+  .report { background-size: 360px auto; background-position: right -60px top -30px; }
+  .topbar-inner { gap: 10px; }
+  .tabs { order: 3; flex: 1 1 100%; justify-content: space-between; }
+  .tabs a { padding: 6px 8px; font-size: .9rem; }
+  .datenav { margin-left: auto; }
+  /* la taula de mercats del Briefing ha de cabre sencera a l'amplada d'un mòbil */
+  .b-table { font-size: .82rem; }
+  .b-table th, .b-table td { padding: 4px 3px; }
+  .b-table th { letter-spacing: 0; }
+  .b-table td:last-child { white-space: normal; font-size: .72rem; }   /* data i hora de la cotització */
+  .b-table .d { padding: 1px 3px; }
+}
+
+/* El meu matí — ajustos de l'app instal·lable (s'afegeixen darrere d'assets/style.css) */
+
+/* Mentre no s'ha entrat la clau, només es veu la pantalla d'accés. */
+html.bloquejat .topbar,
+html.bloquejat .main,
+html.bloquejat .footer { display: none; }
+
+.pany {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px 16px;
+}
+.pany[hidden] { display: none; }
+.pany-caixa {
+  --text: var(--surface-text); --text-muted: var(--surface-muted);
+  width: 100%; max-width: 380px;
+  background: var(--surface); color: var(--surface-text);
+  border: 1px solid #c5d7ec; border-radius: 14px;
+  padding: 28px 22px; text-align: center;
+}
+.pany-marca { font-size: 2.2rem; line-height: 1; color: #0b3d91; }
+.pany-caixa h1 { margin: 8px 0 6px; font-size: 1.5rem; }
+.pany-caixa p { margin: 0 0 16px; color: var(--surface-muted); }
+.pany-caixa input {
+  width: 100%; box-sizing: border-box;
+  font: inherit; font-size: 1.05rem; letter-spacing: .06em; text-align: center; text-transform: uppercase;
+  color: #000; background: #fff;
+  border: 1px solid #9dbde3; border-radius: 10px; padding: 12px;
+}
+.pany-caixa button {
+  width: 100%; margin-top: 12px;
+  font: inherit; font-weight: 700; color: #fff; background: #0b3d91;
+  border: 0; border-radius: 10px; padding: 12px; cursor: pointer;
+}
+.pany-caixa button:disabled { opacity: .6; cursor: default; }
+.pany-avis { min-height: 1.4em; margin: 12px 0 0 !important; color: #0b3d91 !important; }
+
+/* iPhone: respecta l'osca i la barra inferior quan l'app és a pantalla completa. */
+.topbar-inner { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.footer { padding-bottom: max(32px, env(safe-area-inset-bottom)); }
+
+</style>
+<script src="marked.min.js"></script>
+</head>
+<body>
+<div id="pany" class="pany" hidden>
+  <form id="panyForm" class="pany-caixa" autocomplete="off">
+    <div class="pany-marca" aria-hidden="true">☀</div>
+    <h1>El meu matí</h1>
+    <p>Escriu la clau d'accés. Només cal fer-ho una vegada en aquest dispositiu.</p>
+    <input id="panyClau" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false"
+           autocomplete="off" aria-label="Clau d'accés" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX">
+    <button id="panyBoto" type="submit">Entra</button>
+    <p id="panyAvis" class="pany-avis" role="status"></p>
+  </form>
+</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#/dashboard">
+        <span class="brand-mark" aria-hidden="true">☀</span>
+        <span class="brand-name">El meu matí</span>
+      </a>
+
+      <nav class="tabs" id="tabs" aria-label="Seccions">
+        <a data-sec="dashboard" href="#/dashboard">Dashboard</a>
+        <a data-sec="noticies" href="#/noticies">Notícies</a>
+        <a data-sec="mercats" href="#/mercats">Mercats</a>
+        <a data-sec="entrenador" href="#/entrenador">Entrenador</a>
+        <a data-sec="dietista" href="#/dietista">Dietista</a>
+      </nav>
+
+      <div class="datenav" role="group" aria-label="Dia">
+        <button id="prevDay" type="button" title="Dia anterior" aria-label="Dia anterior">‹</button>
+        <select id="daySelect" aria-label="Tria el dia"></select>
+        <button id="nextDay" type="button" title="Dia següent" aria-label="Dia següent">›</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="main">
+    <p class="muted">Carregant…</p>
+  </main>
+
+  <footer class="footer">
+    <span id="footerInfo"></span>
+  </footer>
+
+  
+
+<script>
+window.EL_MEU_MATI_PAQUET = true;
+window.__iniciaApp = () => {
+/* El meu matí — lògica de la web (sense dependències més enllà de marked) */
+(() => {
+  const SECTIONS = {
+    noticies:   { label: "Notícies",   kicker: "Resum informatiu", file: "noticies.md",   topicLabel: "Temàtica" },
+    mercats:    { label: "Mercats",    kicker: "Market briefing",  file: "mercats.md",    topicLabel: "Secció" },
+    entrenador: { label: "Entrenador", kicker: "Entrenament",      file: "entrenador.md", topicLabel: "Apartat" },
+    dietista:   { label: "Dietista",   kicker: "Nutrició",         file: "dietista.md",   topicLabel: "Apartat" },
+  };
+  const ORDER = ["noticies", "mercats", "entrenador", "dietista"];
+
+  const $main = document.getElementById("main");
+  const $tabs = document.getElementById("tabs");
+  const $select = document.getElementById("daySelect");
+  const $prev = document.getElementById("prevDay");
+  const $next = document.getElementById("nextDay");
+  const $footer = document.getElementById("footerInfo");
+
+  let index = { dies: [] };      // de content/index.json, ordenat de més recent a més antic
+  const cache = new Map();       // url -> text
+
+  // ---------- Utilitats ----------
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const slug = (s) => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
+
+  function fmtDate(iso, opts) {
+    const d = new Date(iso + "T00:00:00");
+    const s = d.toLocaleDateString("ca-ES", opts || { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+
+  async function fetchRaw(url) {
+    if (cache.has(url)) return cache.get(url);
+    // L'app instal·lable (scripts/fes_app.py) llegeix els fitxers xifrats amb la seva pròpia funció.
+    if (window.EL_MEU_MATI_LLEGEIX) {
+      const t = await window.EL_MEU_MATI_LLEGEIX(url);
+      cache.set(url, t);
+      return t;
+    }
+    const r = await fetch(url, { cache: "no-cache" });
+    if (!r.ok) { cache.set(url, null); return null; }
+    const t = await r.text();
+    cache.set(url, t);
+    return t;
+  }
+  // Mode «paquet» (artefacte de claude.ai): cada dia és un sol fitxer dies/AAAA-MM-DD.json
+  // amb tots els informes a dins, i l'índex és dies/index.json. Es genera amb scripts/fes_artefacte.py.
+  async function fetchText(url) {
+    if (!window.EL_MEU_MATI_PAQUET) return fetchRaw(url);
+    if (url === "content/index.json") return fetchRaw("dies/index.json");
+    const m = url.match(/^content\/(\d{4}-\d{2}-\d{2})\/([^/]+)$/);
+    if (!m) return fetchRaw(url);
+    const paquet = await fetchRaw(`dies/${m[1]}.json`);
+    if (paquet == null) return null;
+    let dia;
+    try { dia = JSON.parse(paquet); } catch { return null; }
+    const v = dia?.fitxers?.[m[2]];
+    if (v == null) return null;
+    return typeof v === "string" ? v : JSON.stringify(v);
+  }
+  async function fetchJSON(url) {
+    const t = await fetchText(url);
+    if (t == null) return null;
+    try { return JSON.parse(t); } catch { return null; }
+  }
+
+  const md2html = (md) => (window.marked ? marked.parse(md, { gfm: true, breaks: false }) : `<pre>${esc(md)}</pre>`);
+
+  function parseHash() {
+    // #/seccio o #/seccio/AAAA-MM-DD
+    const parts = (location.hash || "#/dashboard").replace(/^#\/?/, "").split("/").filter(Boolean);
+    let sec = parts[0] || "dashboard";
+    if (sec !== "dashboard" && !SECTIONS[sec]) sec = "dashboard";
+    const latest = index.dies[0]?.data || null;
+    const date = parts[1] && index.dies.some((d) => d.data === parts[1]) ? parts[1] : latest;
+    return { sec, date };
+  }
+  const go = (sec, date) => { location.hash = `#/${sec}${date ? "/" + date : ""}`; };
+
+  // ---------- Partició del Markdown per temàtiques (títols ##) ----------
+  // Retorna { intro: md, topics: [{ id, title, md }] }. Respecta els blocs de codi.
+  function splitTopics(md) {
+    const lines = md.replace(/\r\n?/g, "\n").split("\n");
+    const topics = [];
+    let intro = [];
+    let cur = null;
+    let fence = false;
+    const seen = new Map();
+    for (const line of lines) {
+      if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+      const m = !fence && line.match(/^##\s+(.+?)\s*#*\s*$/);
+      if (m) {
+        const title = m[1].trim();
+        let id = slug(title);
+        if (seen.has(id)) { seen.set(id, seen.get(id) + 1); id += "-" + seen.get(id); } else seen.set(id, 1);
+        cur = { id, title, lines: [] };
+        topics.push(cur);
+      } else if (cur) {
+        cur.lines.push(line);
+      } else {
+        intro.push(line);
+      }
+    }
+    return {
+      intro: intro.join("\n").trim(),
+      topics: topics.map((t) => ({ id: t.id, title: t.title, md: t.lines.join("\n").trim() })),
+    };
+  }
+
+  // ---------- Render: indicadors ----------
+  function renderIndicators(list) {
+    if (!Array.isArray(list)) return "";
+    list = list.filter((i) => i && i.nom && i.valor != null && String(i.valor).trim() !== "");
+    if (!list.length) return "";
+    return `<div class="indicators">${list.map((i) => {
+      const canvi = i.canvi != null && String(i.canvi).trim() !== "" ? String(i.canvi).trim() : null;
+      let cls = "";
+      if (canvi) cls = canvi.startsWith("-") ? "neg" : (/^\+|▲|↑/.test(canvi) ? "pos" : "");
+      return `<span class="chip"><span class="k">${esc(i.nom)}</span><span class="v">${esc(i.valor)}</span>${canvi ? `<span class="d ${cls}">${esc(canvi)}</span>` : ""}</span>`;
+    }).join("")}</div>`;
+  }
+
+  function renderDayHead(date, titular, eyebrow) {
+    return `<div class="day-head">
+      <div class="eyebrow">${esc(eyebrow)}</div>
+      <h1>${esc(fmtDate(date))}</h1>
+      ${titular ? `<p class="titular">${esc(titular)}</p>` : ""}
+    </div>`;
+  }
+
+  // ---------- Render: un informe sencer amb desplegable de temàtiques ----------
+  function renderReport(sec, date, meta, md, opts = {}) {
+    const s = SECTIONS[sec];
+    const m = meta?.[sec] || {};
+    const uid = `${sec}-${date}`;
+
+    let toolbar = "";
+    let body;
+    if (md == null) {
+      // A l'artefacte només es diu que no n'hi ha; les instruccions són per a qui edita la web en local.
+      const com = window.EL_MEU_MATI_PAQUET ? "" : `<br>
+        Afegeix el fitxer <code>content/${esc(date)}/${esc(s.file)}</code> i torna a executar <code>python scripts/build_index.py</code>.`;
+      body = `<div class="notice">No hi ha <strong>${esc(s.label.toLowerCase())}</strong> per al ${esc(fmtDate(date, { day: "numeric", month: "long" }))}.${com}</div>`;
+    } else {
+      const { intro, topics } = splitTopics(md);
+      if (topics.length) {
+        // Desplegable de temes (com el de les dates): en triar-ne un només es veu aquell.
+        toolbar = `<div class="toolbar">
+          <label class="topic-label" for="topic-${esc(uid)}">${esc(s.topicLabel)}</label>
+          <select class="topic-select" id="topic-${esc(uid)}" data-report="${esc(uid)}">
+            <option value="">Tot (${topics.length})</option>
+            ${topics.map((t) => `<option value="${esc(t.id)}">${esc(t.title)}</option>`).join("")}
+          </select>
+        </div>`;
+      }
+      body = `<article class="article" data-report-body="${esc(uid)}">
+        ${intro ? `<div class="intro">${md2html(intro)}</div>` : ""}
+        ${topics.map((t) => `<section class="topic" id="t-${esc(uid)}-${esc(t.id)}" data-topic="${esc(t.id)}">
+          <h2 class="topic-title">${esc(t.title)}</h2>
+          ${md2html(t.md)}
+        </section>`).join("")}
+      </article>`;
+    }
+
+    const head = opts.withHead
+      ? `<div class="report-head">
+           <div>
+             <span class="card-kicker">${esc(s.kicker)}</span>
+             <h2 class="report-title">${esc(m.titol || s.label)}</h2>
+           </div>
+           <a class="more" href="#/${sec}/${date}">Obrir la pàgina →</a>
+         </div>`
+      : "";
+
+    return `<section class="report" data-sec="${sec}" id="rep-${sec}">
+      ${head}
+      ${renderIndicators(m.indicadors)}
+      ${toolbar}
+      ${body}
+    </section>`;
+  }
+
+  // ---------- Render: briefing de les 8:00 (dades del dashboard de claude.ai) ----------
+  const num = (x, dec) => (typeof x === "number" ? x.toLocaleString("ca-ES", { minimumFractionDigits: dec ?? (Math.abs(x) < 10 ? 2 : 2), maximumFractionDigits: dec ?? (Math.abs(x) < 10 ? 4 : 2) }) : esc(x));
+  const pct = (x) => (typeof x === "number" ? `${x > 0 ? "+" : ""}${x.toLocaleString("ca-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%` : esc(x));
+  const pctCls = (x) => (typeof x === "number" ? (x < 0 ? "neg" : x > 0 ? "pos" : "") : "");
+  const arr = (x) => (Array.isArray(x) ? x : x ? [x] : []);
+
+  function renderBriefing(b) {
+    if (!b) return "";
+    const d = b.dia || {};
+    const cards = [];
+
+    // El dia
+    if (d.sant_principal || d.cita || d.altres_sants) {
+      cards.push(`<section class="bcard" data-b="dia">
+        <h3>El dia</h3>
+        ${d.data_llarga ? `<p class="b-strong">${esc(d.data_llarga)}</p>` : ""}
+        ${d.sant_principal ? `<p><span class="k">Sant:</span> ${esc(d.sant_principal)}</p>` : ""}
+        ${d.altres_sants ? `<p class="muted small">${esc(d.altres_sants)}</p>` : ""}
+        ${d.cita ? `<blockquote class="b-quote">«${esc(d.cita)}»${d.autor ? `<footer>${esc(d.autor)}</footer>` : ""}</blockquote>` : ""}
+      </section>`);
+    }
+
+    // Agenda
+    const ag = arr(b.agenda);
+    cards.push(`<section class="bcard" data-b="agenda">
+      <h3>Agenda d'avui <span class="count">${ag.length}</span></h3>
+      ${ag.length ? `<ul class="b-list">${ag.map((e) => `<li>
+          <span class="b-time">${esc(e.hora || "")}${e.fi ? `–${esc(e.fi)}` : ""}</span>
+          <span class="b-body"><strong>${esc(e.titol || "")}</strong>${e.tipus || e.lloc ? `<span class="muted small"> · ${[e.tipus, e.lloc].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</span>
+        </li>`).join("")}</ul>` : `<p class="muted">Cap esdeveniment.</p>`}
+    </section>`);
+
+    // Correu
+    const cc = arr(b.correu);
+    const cd = arr(b.correu_destacats);
+    if (cc.length || cd.length) {
+      // Comptes (Outlook, Gmail…) en l'ordre del briefing, més els que només surten als destacats
+      const comptes = [...new Set([...cc.map((c) => c.compte), ...cd.map((m) => m.compte)].filter(Boolean))];
+      const total = cc.reduce((s, c) => s + (Number(c.total) || 0), 0);
+      const totalDe = (compte) => cc.filter((c) => c.compte === compte).reduce((s, c) => s + (Number(c.total) || 0), 0) || cd.filter((m) => m.compte === compte).length;
+      cards.push(`<section class="bcard bcard-wide" data-b="correu">
+        <h3>Correu <span class="count">${total}</span></h3>
+        ${d.finestra_correu ? `<p class="muted small">${esc(d.finestra_correu)}</p>` : ""}
+        ${comptes.length > 1 ? `<div class="toolbar mail-bar">
+          <label class="topic-label" for="mail-select">Compte</label>
+          <select class="topic-select mail-select" id="mail-select">
+            <option value="">Tots (${total})</option>
+            ${comptes.map((c) => `<option value="${esc(c)}">${esc(c)} (${totalDe(c)})</option>`).join("")}
+          </select>
+        </div>` : ""}
+        ${cc.length ? `<div class="indicators">${cc.map((c) => `<span class="chip" data-compte-item="${esc(c.compte || "")}"><span class="k">${esc(c.compte)}</span><span class="v">${esc(c.total)}</span><span class="muted small">feina ${esc(c.feina ?? 0)} · comercials ${esc(c.comercials ?? 0)} · personals ${esc(c.personals ?? 0)} · spam ${esc(c.spam ?? 0)}</span></span>`).join("")}</div>` : ""}
+        ${cd.length ? `<ul class="b-list b-mail">${cd.map((m) => `<li data-compte-item="${esc(m.compte || "")}">
+            <span class="b-tag b-tag-${esc(slug(m.categoria || ""))}">${esc(m.categoria || "")}</span>
+            <span class="b-body"><strong>${esc(m.assumpte || "")}</strong><span class="muted small"> · ${esc(m.remitent || "")}${m.compte ? ` (${esc(m.compte)})` : ""}</span>${m.resum ? `<br><span class="small">${esc(m.resum)}</span>` : ""}</span>
+          </li>`).join("")}</ul>` : ""}
+        <p class="muted small mail-empty hidden">Cap correu destacat en aquest compte.</p>
+      </section>`);
+    }
+
+    // Efemèrides
+    const ef = arr(b.efemerides);
+    if (ef.length) {
+      cards.push(`<section class="bcard" data-b="efemerides">
+        <h3>Un dia com avui</h3>
+        <ul class="b-list">${ef.map((e) => `<li><span class="b-time">${esc(e.any)}</span><span class="b-body">${esc(e.fet)}</span></li>`).join("")}</ul>
+      </section>`);
+    }
+
+    // Mercats
+    const mk = arr(b.mercats);
+    if (mk.length) {
+      cards.push(`<section class="bcard" data-b="mercats">
+        <h3>Tancaments</h3>
+        <table class="b-table"><thead><tr><th>Índex</th><th class="r">Tancament</th><th class="r">Var.</th><th class="r">Sessió</th></tr></thead>
+        <tbody>${mk.map((m) => `<tr><td><strong>${esc(m.index)}</strong><span class="muted small"> ${esc(m.regio || "")}</span></td><td class="r">${num(m.tancament)}</td><td class="r"><span class="d ${pctCls(m.var_pct)}">${pct(m.var_pct)}</span></td><td class="r muted small">${esc(m.sessio || "")}</td></tr>`).join("")}</tbody></table>
+      </section>`);
+    }
+
+    // Titulars
+    const tt = arr(b.titulars);
+    if (tt.length) {
+      cards.push(`<section class="bcard bcard-wide" data-b="titulars">
+        <h3>Titulars del dia <span class="count">${tt.length}</span></h3>
+        <ol class="b-news">${tt.map((t) => `<li>
+          ${t.ambit ? `<span class="b-tag">${esc(t.ambit)}</span>` : ""}
+          <strong>${esc(t.titular)}</strong>
+          ${t.resum ? `<p>${esc(t.resum)}</p>` : ""}
+          ${t.font ? `<span class="muted small">${esc(t.font)}</span>` : ""}
+        </li>`).join("")}</ol>
+      </section>`);
+    }
+
+    return `<section class="report briefing" id="rep-briefing" data-sec="briefing">
+      <div class="report-head"><div><span class="card-kicker">Briefing de les 8:00</span><h2 class="report-title">Resum del matí</h2></div>
+      ${b.font ? `<span class="muted small">${esc(b.font)}</span>` : ""}</div>
+      <div class="bgrid">${cards.join("")}</div>
+    </section>`;
+  }
+
+  // ---------- Render: dashboard (briefing + tots els informes sencers) ----------
+  async function renderDashboard(date) {
+    const [meta, brief, ...mds] = await Promise.all([
+      fetchJSON(`content/${date}/dia.json`),
+      fetchJSON(`content/${date}/briefing.json`),
+      ...ORDER.map((k) => fetchText(`content/${date}/${SECTIONS[k].file}`)),
+    ]);
+    const jump = `<nav class="jumpnav" aria-label="Anar a l'informe">
+      ${brief ? `<a href="#rep-briefing" data-jump="briefing" data-sec="briefing">Briefing</a>` : ""}
+      ${ORDER.map((k, i) => `<a href="#rep-${k}" data-jump="${k}" data-sec="${k}" class="${mds[i] == null ? "is-empty" : ""}">${esc(SECTIONS[k].label)}</a>`).join("")}
+    </nav>`;
+    const reports = ORDER.map((k, i) => renderReport(k, date, meta, mds[i], { withHead: true })).join("");
+    return renderDayHead(date, meta?.titular, "Dashboard del matí") + jump + `<div class="reports">${renderBriefing(brief)}${reports}</div>`;
+  }
+
+  // ---------- Render: pàgina d'una secció ----------
+  async function renderSection(sec, date) {
+    const s = SECTIONS[sec];
+    const [meta, md] = await Promise.all([
+      fetchJSON(`content/${date}/dia.json`),
+      fetchText(`content/${date}/${s.file}`),
+    ]);
+    const m = meta?.[sec] || {};
+    return `<div class="section-page">
+      ${renderDayHead(date, m.titol, s.kicker)}
+      ${renderReport(sec, date, meta, md)}
+    </div>`;
+  }
+
+  // ---------- Desplegable de temàtiques: filtra l'informe ----------
+  function applyTopic(uid, topicId) {
+    const body = $main.querySelector(`[data-report-body="${CSS.escape(uid)}"]`);
+    if (!body) return;
+    const topics = body.querySelectorAll(".topic");
+    const intro = body.querySelector(".intro");
+    let shown = 0;
+    topics.forEach((t) => {
+      const on = !topicId || t.dataset.topic === topicId;
+      t.classList.toggle("hidden", !on);
+      if (on) shown++;
+    });
+    if (intro) intro.classList.toggle("hidden", !!topicId);
+    const sel = $main.querySelector(`.topic-select[data-report="${CSS.escape(uid)}"]`);
+    if (sel && sel.value !== (topicId || "")) sel.value = topicId || "";
+    // Col·loca la vista al començament de l'informe: el desplegable (fix sota la barra) queda visible
+    // i el tema triat, just a sota.
+    if (topicId) body.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  // ---------- Correu del briefing: un compte a la vegada ----------
+  function applyMailAccount(card, compte) {
+    const sel = card.querySelector(".mail-select");
+    if (sel && sel.value !== (compte || "")) sel.value = compte || "";
+    card.querySelectorAll("[data-compte-item]").forEach((el) => {
+      el.classList.toggle("hidden", !!compte && el.dataset.compteItem !== compte);
+    });
+    const buit = card.querySelector(".mail-empty");
+    if (buit) buit.classList.toggle("hidden", !compte || !!card.querySelector(`.b-mail li[data-compte-item="${CSS.escape(compte)}"]`));
+  }
+
+  $main.addEventListener("change", (e) => {
+    const mail = e.target.closest(".mail-select");
+    if (mail) {
+      applyMailAccount(mail.closest("[data-b=\"correu\"]"), mail.value || "");
+      return;
+    }
+    const sel = e.target.closest(".topic-select[data-report]");
+    if (sel) applyTopic(sel.dataset.report, sel.value || "");
+  });
+
+  $main.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-jump]");
+    if (!a) return;
+    e.preventDefault();
+    document.getElementById(`rep-${a.dataset.jump}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ---------- Navegació ----------
+  function syncNav(sec, date) {
+    for (const a of $tabs.querySelectorAll("a")) {
+      const key = a.dataset.sec;
+      a.classList.toggle("active", key === sec);
+      a.href = `#/${key}${date ? "/" + date : ""}`;
+    }
+    $select.value = date || "";
+    const i = index.dies.findIndex((d) => d.data === date);
+    $prev.disabled = i < 0 || i >= index.dies.length - 1;   // més antic
+    $next.disabled = i <= 0;                                 // més recent
+  }
+
+  function fillSelect() {
+    $select.innerHTML = index.dies.map((d) =>
+      `<option value="${esc(d.data)}">${esc(fmtDate(d.data, { weekday: "short", day: "numeric", month: "short", year: "numeric" }))}</option>`
+    ).join("");
+  }
+
+  async function render() {
+    const { sec, date } = parseHash();
+    syncNav(sec, date);
+    if (sec === "dashboard") delete document.body.dataset.sec; else document.body.dataset.sec = sec;
+    if (!date) {
+      $main.innerHTML = `<div class="notice">Encara no hi ha cap dia publicat.<br>Executa <code>python scripts/nou_dia.py</code> per crear-ne el primer.</div>`;
+      return;
+    }
+    $main.innerHTML = `<p class="muted">Carregant…</p>`;
+    try {
+      $main.innerHTML = sec === "dashboard" ? await renderDashboard(date) : await renderSection(sec, date);
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      $main.innerHTML = `<div class="notice">No s'ha pogut carregar el contingut: ${esc(e.message)}</div>`;
+    }
+  }
+
+  $select.addEventListener("change", () => go(parseHash().sec, $select.value));
+  $prev.addEventListener("click", () => {
+    const { sec, date } = parseHash();
+    const i = index.dies.findIndex((d) => d.data === date);
+    if (i < index.dies.length - 1) go(sec, index.dies[i + 1].data);
+  });
+  $next.addEventListener("click", () => {
+    const { sec, date } = parseHash();
+    const i = index.dies.findIndex((d) => d.data === date);
+    if (i > 0) go(sec, index.dies[i - 1].data);
+  });
+  window.addEventListener("hashchange", render);
+
+  // Alçada real de la barra superior (canvia quan s'envolta en pantalles estretes): la fan servir
+  // els desplegables fixos i els marges de desplaçament.
+  const $topbar = document.querySelector(".topbar");
+  const setTopbarH = () => document.documentElement.style.setProperty("--topbar-h", `${$topbar.offsetHeight}px`);
+  setTopbarH();
+  if (window.ResizeObserver) new ResizeObserver(setTopbarH).observe($topbar);
+  else window.addEventListener("resize", setTopbarH);
+
+  // ---------- Arrencada ----------
+  (async () => {
+    const idx = await fetchJSON("content/index.json");
+    if (idx && Array.isArray(idx.dies)) {
+      index = idx;
+      index.dies.sort((a, b) => (a.data < b.data ? 1 : -1));
+    }
+    fillSelect();
+    const n = index.dies.length;
+    $footer.textContent = n
+      ? `${n} ${n === 1 ? "dia publicat" : "dies publicats"} · darrera actualització ${idx?.actualitzat ? new Date(idx.actualitzat).toLocaleString("ca-ES") : "—"}`
+      : "Cap dia publicat encara.";
+    render();
+  })();
+})();
+
+};
+</script>
+<script>
+/* El meu matí — arrencada de l'app instal·lable (iPhone): clau d'accés, desxifratge i mode fora de línia.
+
+   El contingut es publica xifrat (AES-GCM). La clau d'accés s'escriu una sola vegada en aquest
+   dispositiu; se'n desa la clau derivada (PBKDF2) i a partir d'aleshores l'app s'obre directament.
+   scripts/fes_app.py posa aquest fitxer dins de la pàgina, després de window.__iniciaApp. */
+(() => {
+  const DESA = "emm.clau.v1";
+  const DIES_FORA_DE_LINIA = 7;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+  const deB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const aB64 = (u8) => btoa(String.fromCharCode(...u8));
+
+  let config = null;       // config.json: { sal, iter, prova }
+  let clau = null;         // CryptoKey AES-GCM
+  let actualitzat = null;  // «actualitzat» de l'índex que s'està mostrant
+
+  const $pany = document.getElementById("pany");
+  const $form = document.getElementById("panyForm");
+  const $camp = document.getElementById("panyClau");
+  const $avis = document.getElementById("panyAvis");
+  const $boto = document.getElementById("panyBoto");
+
+  const importa = (raw) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+
+  async function desxifra(buf, k = clau) {
+    const u8 = new Uint8Array(buf);
+    const pla = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8.subarray(0, 12) }, k, u8.subarray(12));
+    return dec.decode(pla);
+  }
+
+  async function deriva(text) {
+    const net = text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    const base = await crypto.subtle.importKey("raw", enc.encode(net), "PBKDF2", false, ["deriveBits"]);
+    const bits = await crypto.subtle.deriveBits(
+      { name: "PBKDF2", hash: "SHA-256", salt: deB64(config.sal), iterations: config.iter }, base, 256);
+    return new Uint8Array(bits);
+  }
+
+  // Retorna la CryptoKey si aquests bytes desxifren la prova de config.json; si no, null.
+  async function valida(raw) {
+    try {
+      const k = await importa(raw);
+      return (await desxifra(deB64(config.prova), k)) === "el-meu-mati" ? k : null;
+    } catch { return null; }
+  }
+
+  // El que app.js fa servir per llegir: dies/X.json -> dies/X.bin desxifrat.
+  async function llegeix(url) {
+    const m = url.match(/^dies\/(.+)\.json$/);
+    let r;
+    try { r = await fetch(m ? `dies/${m[1]}.bin` : url, { cache: "no-cache" }); } catch {
+      // Sense xarxa i sense còpia desada. Per a un dia, es diu clarament (no és que no hi hagi informes).
+      if (m && m[1] !== "index") throw new Error("sense connexió, i aquest dia no és desat al dispositiu.");
+      return null;
+    }
+    if (!r.ok) return null;
+    if (!m) return r.text();
+    try { return await desxifra(await r.arrayBuffer()); } catch { return null; }
+  }
+
+  function inicia() {
+    window.EL_MEU_MATI_LLEGEIX = llegeix;
+    $pany.hidden = true;
+    document.documentElement.classList.remove("bloquejat");
+    window.__iniciaApp();
+    desaPerDespres();
+  }
+
+  // Deixa els darrers dies a la memòria del dispositiu (encara xifrats) per poder-los llegir sense connexió.
+  async function desaPerDespres() {
+    const t = await llegeix("dies/index.json");
+    if (!t) return;
+    try {
+      const idx = JSON.parse(t);
+      actualitzat = idx.actualitzat;
+      const dies = [...idx.dies].sort((a, b) => (a.data < b.data ? 1 : -1)).slice(0, DIES_FORA_DE_LINIA);
+      for (const d of dies) fetch(`dies/${d.data}.bin`).catch(() => {});
+    } catch { /* índex il·legible: no es desa res */ }
+  }
+
+  // En tornar a l'app (per exemple l'endemà al matí), si hi ha contingut nou es mostra el darrer dia.
+  let darreraMirada = Date.now();
+  document.addEventListener("visibilitychange", async () => {
+    if (document.visibilityState !== "visible" || !clau || Date.now() - darreraMirada < 60000) return;
+    darreraMirada = Date.now();
+    const t = await llegeix("dies/index.json");
+    if (!t) return;
+    try {
+      if (JSON.parse(t).actualitzat !== actualitzat) {
+        history.replaceState(null, "", "#/dashboard");
+        location.reload();
+      }
+    } catch { /* res */ }
+  });
+
+  function demanaClau(missatge) {
+    $pany.hidden = false;
+    $avis.textContent = missatge || "";
+    $camp.focus();
+  }
+
+  $form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!$camp.value.trim()) return;
+    $boto.disabled = true;
+    $avis.textContent = "Comprovant…";
+    const raw = await deriva($camp.value);
+    clau = await valida(raw);
+    $boto.disabled = false;
+    if (!clau) { demanaClau("La clau no és correcta."); return; }
+    try { localStorage.setItem(DESA, aB64(raw)); } catch { /* sense memòria: es tornarà a demanar */ }
+    $camp.value = "";
+    inicia();
+  });
+
+  (async () => {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+    try {
+      const r = await fetch("config.json", { cache: "no-cache" });
+      config = await r.json();
+    } catch {
+      demanaClau("No s'ha pogut connectar. Torna-ho a provar quan tinguis connexió.");
+      $boto.disabled = true;
+      return;
+    }
+    let desada = null;
+    try { desada = localStorage.getItem(DESA); } catch { /* sense memòria */ }
+    if (desada) clau = await valida(deB64(desada));
+    if (clau) inicia(); else demanaClau();
+  })();
+})();
+
+</script>
+</body>
+</html>

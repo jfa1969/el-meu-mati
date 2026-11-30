@@ -1,0 +1,33 @@
+{
+  "name": "El meu matí",
+  "short_name": "El meu matí",
+  "lang": "ca",
+  "dir": "ltr",
+  "description": "Briefing, notícies, mercats, entrenador i dietista de cada matí.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eaf2fb",
+  "theme_color": "#04215c",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
