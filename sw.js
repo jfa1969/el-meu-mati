@@ -1,7 +1,7 @@
 /* El meu matí — service worker de l'app instal·lable.
    Sempre demana primer a la xarxa (el contingut canvia cada matí) i, si no n'hi ha o triga massa,
    serveix la darrera còpia desada. Els dies es desen tal com arriben: xifrats. */
-const VERSIO = "bf04ec549555";
+const VERSIO = "dd68409119b0";
 const CLOSCA = `emm-closca-${VERSIO}`;
 const DIES = "emm-dies";
 const FITXERS = ["./", "config.json", "assets/bg/dietista.svg", "assets/bg/entrenador.svg", "assets/bg/mercats.svg", "assets/bg/noticies.svg", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png", "manifest.webmanifest", "marked.min.js"];

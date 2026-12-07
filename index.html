@@ -325,6 +325,12 @@ body[data-sec] {
 .article code { background: var(--surface-2); padding: 1px 5px; border-radius: 5px; font-size: .9em; }
 .article pre { background: var(--surface-2); padding: 12px; border-radius: 8px; overflow: auto; }
 .article img { max-width: 100%; border-radius: 8px; }
+/* Gràfiques d'un informe (un paràgraf només d'imatges): dues per fila, una en un mòbil */
+.article p:has(> img) {
+  max-width: none; display: grid; gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+.article p:has(> img) img { width: 100%; height: auto; border: 1px solid var(--border); }
 .article hr { border: 0; border-top: 1px solid var(--border); margin: 1.5em 0; }
 
 .notice {
